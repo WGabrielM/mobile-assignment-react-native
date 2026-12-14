@@ -9,6 +9,9 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: team_tasks
+      # ICU pt-BR collation: ORDER BY is case/accent aware ("abacaxi, Ágil, banana, Casa")
+      # instead of the byte order of the Alpine C library ("Casa, abacaxi, Ágil").
+      POSTGRES_INITDB_ARGS: '--locale-provider=icu --icu-locale=pt-BR'
     ports:
       - '${POSTGRES_PORT:-5432}:5432'
     volumes:
