@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+**/generated/
+.expo/
+apps/mobile/android/
+apps/mobile/ios/
+package-lock.json
+*.pdf
