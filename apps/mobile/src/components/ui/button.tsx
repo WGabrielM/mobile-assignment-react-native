@@ -51,6 +51,8 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      // Explicit label: the icon glyph must not become part of the announced name.
+      accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
       className={cn(

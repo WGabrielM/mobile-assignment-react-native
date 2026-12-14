@@ -1,4 +1,12 @@
-import { daysBetween, formatDueDate, formatIsoDate, isOverdue, todayIsoDate } from './dates';
+import {
+  daysBetween,
+  formatDateTime,
+  formatDueDate,
+  formatIsoDate,
+  isOverdue,
+  parseIsoDate,
+  todayIsoDate,
+} from './dates';
 
 describe('dates', () => {
   it('formats today in the local calendar', () => {
@@ -29,5 +37,20 @@ describe('dates', () => {
     expect(isOverdue('2026-06-14', today)).toBe(true);
     expect(isOverdue('2026-06-15', today)).toBe(false);
     expect(isOverdue(null, today)).toBe(false);
+  });
+});
+
+describe('date conversions', () => {
+  it('parses calendar dates at local midnight', () => {
+    const date = parseIsoDate('2026-02-28');
+    expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours()]).toEqual([
+      2026, 1, 28, 0,
+    ]);
+    expect(todayIsoDate(parseIsoDate('2026-12-31'))).toBe('2026-12-31');
+  });
+
+  it('formats timestamps in the local time zone', () => {
+    const local = new Date(2026, 5, 15, 9, 5);
+    expect(formatDateTime(local.toISOString())).toBe('15 jun 2026, 09:05');
   });
 });

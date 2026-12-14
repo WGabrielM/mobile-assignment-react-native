@@ -1,7 +1,10 @@
+import type { ComponentRef, Ref } from 'react';
 import { Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { palette } from '@/theme/palette';
 import { cn } from '@/utils/cn';
+
+import { FieldLabel } from './field-label';
 
 export interface TextFieldProps extends Omit<TextInputProps, 'className'> {
   label: string;
@@ -9,6 +12,8 @@ export interface TextFieldProps extends Omit<TextInputProps, 'className'> {
   error?: string | undefined;
   hint?: string;
   required?: boolean;
+  /** Lets react-hook-form focus the first invalid field. */
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 }
 
 export function TextField({
@@ -17,17 +22,16 @@ export function TextField({
   hint,
   required = false,
   multiline,
+  ref,
   ...inputProps
 }: TextFieldProps) {
   const supportText = error ?? hint;
 
   return (
     <View className="gap-1.5">
-      <Text className="text-sm font-medium text-neutral-700">
-        {label}
-        {required && <Text className="text-danger-600"> *</Text>}
-      </Text>
+      <FieldLabel label={label} required={required} />
       <TextInput
+        ref={ref}
         accessibilityLabel={label}
         accessibilityHint={supportText}
         placeholderTextColor={palette.neutral[400]}

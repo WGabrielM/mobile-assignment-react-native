@@ -43,3 +43,15 @@ export const formatDueDate = (dueDate: string, today: string = todayIsoDate()): 
 
 export const isOverdue = (dueDate: string | null, today: string = todayIsoDate()): boolean =>
   dueDate !== null && daysBetween(today, dueDate) < 0;
+
+/** `YYYY-MM-DD` → local midnight `Date` (for native date pickers). */
+export const parseIsoDate = (isoDate: string): Date => {
+  const [year = 1970, month = 1, day = 1] = isoDate.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+
+/** ISO timestamp → `15 jun 2026, 14:05` in the device's time zone. */
+export const formatDateTime = (isoDateTime: string): string => {
+  const date = new Date(isoDateTime);
+  return `${formatIsoDate(todayIsoDate(date))}, ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};

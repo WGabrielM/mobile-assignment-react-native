@@ -19,6 +19,7 @@ export function Chip({ label, selected, onPress, colorHex, icon }: ChipProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
       className={cn(

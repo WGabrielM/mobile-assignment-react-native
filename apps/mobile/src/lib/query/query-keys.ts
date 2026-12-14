@@ -11,7 +11,10 @@ const TASKS = 'tasks';
 export const teamKeys = {
   all: [TEAMS] as const,
   lists: () => [TEAMS, 'list'] as const,
-  list: (params: ListTeamsParams) => [TEAMS, 'list', params] as const,
+  /** Paginated list (infinite query); `offset` is the page param, not part of the key. */
+  list: (params: Omit<ListTeamsParams, 'offset'>) => [TEAMS, 'list', params] as const,
+  /** Every team at once, for filters and pickers. */
+  options: () => [TEAMS, 'list', 'options'] as const,
   details: () => [TEAMS, 'detail'] as const,
   detail: (id: string) => [TEAMS, 'detail', id] as const,
 };
