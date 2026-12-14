@@ -1,0 +1,27 @@
+{
+  "name": "@team-tasks/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Contrato compartilhado entre API e app: schemas zod, tipos e envelopes de resposta.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --typecheck",
+    "test:watch": "vitest --typecheck"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
