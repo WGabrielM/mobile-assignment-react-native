@@ -13,7 +13,14 @@
   },
   "packageManager": "npm@10.9.4",
   "scripts": {
-    "postinstall": "npm run build -w @team-tasks/shared",
+    "postinstall": "npm run build -w @team-tasks/shared && npm run db:generate -w @team-tasks/api",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:migrate -w @team-tasks/api",
+    "db:deploy": "npm run db:deploy -w @team-tasks/api",
+    "db:seed": "npm run db:seed -w @team-tasks/api",
+    "db:reset": "npm run db:reset -w @team-tasks/api",
+    "db:setup": "npm run db:up && npm run db:deploy && npm run db:seed",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
@@ -22,6 +29,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "validate": "npm run format:check && npm run lint && npm run typecheck && npm run test"
+  },
+  "overrides": {
+    "effect": "^3.22.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

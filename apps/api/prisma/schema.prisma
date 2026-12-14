@@ -1,0 +1,72 @@
+// Logical model
+//
+//   Team 1 ──< TaskTeam >── 1 Task      (many-to-many: a task belongs to zero or more teams)
+//
+// Conventions: UUIDv7 primary keys (time-ordered, index friendly), snake_case tables/columns,
+// timestamps with time zone, length limits mirrored from the shared zod contract.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Declaration order defines the sort order (PENDING < IN_PROGRESS < DONE).
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+
+  @@map("task_status")
+}
+
+model Team {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  /// Case-insensitive unique name (citext): "Mobile" and "mobile" are the same team.
+  name        String     @unique @db.Citext
+  /// `#RRGGBB`, always upper case.
+  colorHex    String     @map("color_hex") @db.Char(7)
+  description String?    @db.VarChar(280)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  tasks       TaskTeam[]
+
+  @@index([createdAt])
+  @@map("teams")
+}
+
+model Task {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  title       String     @db.VarChar(120)
+  description String?    @db.VarChar(2000)
+  status      TaskStatus @default(PENDING)
+  /// Calendar date only (no time zone ambiguity).
+  dueDate     DateTime?  @map("due_date") @db.Date
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  teams       TaskTeam[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([dueDate])
+  @@map("tasks")
+}
+
+/// Join table. Deleting a task or a team removes only the link, never the other side.
+model TaskTeam {
+  taskId     String   @map("task_id") @db.Uuid
+  teamId     String   @map("team_id") @db.Uuid
+  assignedAt DateTime @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, teamId])
+  /// The composite PK covers lookups by task; this one serves "tasks of a team".
+  @@index([teamId])
+  @@map("task_teams")
+}
