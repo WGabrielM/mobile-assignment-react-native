@@ -121,8 +121,19 @@ describe('patchTaskSchema', () => {
     expect(result.error?.issues[0]?.message).toBe('Informe ao menos um campo para atualizar.');
   });
 
-  it('keeps omitted fields as undefined on the command type', () => {
-    expectTypeOf<PatchTaskCommand['description']>().toEqualTypeOf<string | null | undefined>();
+  it('keeps every key optional on the command type (a status-only patch is valid)', () => {
+    expectTypeOf<PatchTaskCommand>().toEqualTypeOf<{
+      title?: string | undefined;
+      description?: string | null | undefined;
+      status?: 'PENDING' | 'IN_PROGRESS' | 'DONE' | undefined;
+      dueDate?: string | null | undefined;
+      teamIds?: string[] | undefined;
+    }>();
+    expectTypeOf({ status: 'DONE' as const }).toExtend<PatchTaskCommand>();
+  });
+
+  it('omits description from the output when it was not sent', () => {
+    expect('description' in patchTaskSchema.parse({ status: 'DONE' })).toBe(false);
   });
 });
 

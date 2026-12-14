@@ -57,11 +57,13 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
 
-  // Tests may use non-null assertions on fixtures they just created.
+  // Tests may use non-null assertions on fixtures they just created, and pass mocked
+  // methods to `expect(...)` (unbound-method is a known false positive for mocks).
   {
     files: ['**/*.test.ts', '**/*.test.tsx'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
+      '@typescript-eslint/unbound-method': 'off',
     },
   },
 

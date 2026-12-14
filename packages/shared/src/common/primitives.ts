@@ -29,8 +29,9 @@ export const patchTextSchema = (maxLength: number) =>
     .trim()
     .max(maxLength, `Deve ter no máximo ${maxLength} caracteres.`)
     .nullable()
-    .optional()
-    .transform((value) => (value === '' ? null : value));
+    .transform((value) => (value === '' ? null : value))
+    // `.optional()` must wrap the transform so the key stays optional in the output type.
+    .optional();
 
 /** Calendar date without time zone (`YYYY-MM-DD`), e.g. a due date. */
 export const isoDateSchema = z.iso.date('Data deve estar no formato AAAA-MM-DD.');

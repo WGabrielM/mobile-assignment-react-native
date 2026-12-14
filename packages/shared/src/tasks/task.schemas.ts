@@ -74,7 +74,8 @@ export const patchTaskSchema = z
     dueDate: isoDateSchema.nullable().optional(),
     teamIds: taskTeamIdsSchema.optional(),
   })
-  .refine((body) => Object.values(body).some((value) => value !== undefined), {
+  // `unknown`: a programmatic caller may still pass `{ field: undefined }` explicitly.
+  .refine((body) => Object.values(body).some((value: unknown) => value !== undefined), {
     error: 'Informe ao menos um campo para atualizar.',
   });
 export type PatchTaskInput = z.input<typeof patchTaskSchema>;
