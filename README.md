@@ -72,8 +72,13 @@ túnel), copie `apps/mobile/.env.example` para `apps/mobile/.env` e defina `EXPO
 
 ### Problemas comuns
 
-- **Porta 5432 ocupada** (outro PostgreSQL local): rode com `POSTGRES_PORT=5433 npm run setup` e
-  ajuste a porta em `DATABASE_URL` no `apps/api/.env`.
+- **Porta 5432 ocupada** (outro PostgreSQL local): crie o `.env` antes do setup e use outra porta:
+  1. `node scripts/setup-env.mjs` (cria `apps/api/.env`);
+  2. em `apps/api/.env`, troque a porta de `DATABASE_URL` para `5433`;
+  3. crie um arquivo `.env` na raiz com `POSTGRES_PORT=5433` (o Docker Compose o lê sozinho, em
+     todo `db:up`) e rode `npm run setup`;
+  4. para os testes de integração, defina também
+     `TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/team_tasks_test`.
 - **API inteira em containers** (sem Node local para a API):
   `docker compose --profile full up -d --build` sobe PostgreSQL, aplica as migrations e inicia a
   API com a imagem de produção em `http://localhost:3333`.
