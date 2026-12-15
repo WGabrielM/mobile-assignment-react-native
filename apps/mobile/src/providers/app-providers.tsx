@@ -25,13 +25,18 @@ export function AppProviders({ children }: PropsWithChildren) {
     <PersistQueryClientProvider
       client={queryClient}
       persistOptions={persistOptions}
-      onSuccess={async () => {
+      onSuccess={() => {
         // Changes queued offline in a previous session are sent, then the data refreshed.
-        await queryClient.resumePausedMutations();
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: taskKeys.all }),
-          queryClient.invalidateQueries({ queryKey: teamKeys.all }),
-        ]);
+        // Not awaited on purpose: the provider keeps every query waiting until `onSuccess`
+        // settles, so a slow or stuck resend would leave the whole app on "Carregando…".
+        void queryClient
+          .resumePausedMutations()
+          .then(() =>
+            Promise.all([
+              queryClient.invalidateQueries({ queryKey: taskKeys.all }),
+              queryClient.invalidateQueries({ queryKey: teamKeys.all }),
+            ]),
+          );
       }}
     >
       {children}
