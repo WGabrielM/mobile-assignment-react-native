@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Format, lint, typecheck and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Same PostgreSQL as local development (ICU collation + test database).
+      - name: Start PostgreSQL
+        run: npm run db:up
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate
+        run: npm run validate
+
+  mobile-bundle:
+    name: Bundle the mobile app (Android + iOS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Export bundles
+        working-directory: apps/mobile
+        run: npx expo export --platform android --platform ios --output-dir dist
+        env:
+          CI: 1
+
+  api-image:
+    name: Build the API Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build server image
+        run: docker build -f apps/api/Dockerfile --target runtime -t team-tasks-api .
+      - name: Build migration image
+        run: docker build -f apps/api/Dockerfile --target migrate -t team-tasks-migrate .

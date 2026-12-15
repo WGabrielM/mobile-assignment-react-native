@@ -1,4 +1,6 @@
 # Local infrastructure. Credentials below are for local development only.
+#   npm run db:up                         → PostgreSQL only (API runs with `npm run dev`)
+#   docker compose --profile full up -d   → PostgreSQL + API container (production image)
 name: team-tasks
 
 services:
@@ -25,6 +27,37 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  # Applies pending migrations, then exits (the API starts only if it succeeds).
+  migrate:
+    profiles: [full]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/team_tasks
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    profiles: [full]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3333
+      LOG_LEVEL: info
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/team_tasks
+    ports:
+      - '${API_PORT:-3333}:3333'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   postgres-data:

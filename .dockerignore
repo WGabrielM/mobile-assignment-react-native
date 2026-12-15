@@ -1,0 +1,11 @@
+# Only what the API image needs is sent to the Docker daemon.
+**/node_modules
+**/dist
+**/coverage
+**/generated
+**/.env
+**/.expo
+apps/mobile
+.git
+.github
+*.pdf
