@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, RefreshControl, Text } from 'react-native'
 
 import { Button } from '@/components/ui/button';
 import { Fab } from '@/components/ui/fab';
+import { OfflineBanner } from '@/components/ui/offline-banner';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/screen-states';
 import { TeamCard } from '@/features/teams/team-card';
 import { useTeamsInfinite } from '@/features/teams/team-queries';
@@ -78,6 +79,7 @@ export default function TeamsScreen() {
 
   return (
     <>
+      <OfflineBanner />
       {renderList()}
       <Fab accessibilityLabel="Novo time" onPress={openNewTeam} />
     </>

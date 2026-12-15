@@ -2,6 +2,8 @@ import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { OfflineBanner } from './offline-banner';
+
 /**
  * Scrollable form container that keeps the focused input above the keyboard:
  * - iOS: the scroll view adjusts its own insets (`automaticallyAdjustKeyboardInsets`);
@@ -14,34 +16,37 @@ export function FormScreen({ children }: { children: ReactNode }) {
   const [offsetTop, setOffsetTop] = useState(0);
 
   return (
-    <View
-      ref={containerRef}
-      className="flex-1"
-      onLayout={() => {
-        containerRef.current?.measureInWindow((_x, y) => {
-          setOffsetTop(y);
-        });
-      }}
-    >
-      <KeyboardAvoidingView
+    <>
+      <OfflineBanner />
+      <View
+        ref={containerRef}
         className="flex-1"
-        behavior={Platform.OS === 'android' ? 'padding' : undefined}
-        keyboardVerticalOffset={offsetTop}
+        onLayout={() => {
+          containerRef.current?.measureInWindow((_x, y) => {
+            setOffsetTop(y);
+          });
+        }}
       >
-        <ScrollView
-          automaticallyAdjustKeyboardInsets
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive"
-          contentContainerStyle={{
-            gap: 20,
-            paddingHorizontal: 20,
-            paddingTop: 20,
-            paddingBottom: insets.bottom + 24,
-          }}
+        <KeyboardAvoidingView
+          className="flex-1"
+          behavior={Platform.OS === 'android' ? 'padding' : undefined}
+          keyboardVerticalOffset={offsetTop}
         >
-          {children}
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </View>
+          <ScrollView
+            automaticallyAdjustKeyboardInsets
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+            contentContainerStyle={{
+              gap: 20,
+              paddingHorizontal: 20,
+              paddingTop: 20,
+              paddingBottom: insets.bottom + 24,
+            }}
+          >
+            {children}
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </View>
+    </>
   );
 }

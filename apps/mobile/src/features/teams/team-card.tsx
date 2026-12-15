@@ -24,7 +24,6 @@ export function TeamCard({ team }: { team: Team }) {
     <View className="flex-row items-center rounded-2xl border border-neutral-200 bg-white">
       <Link href={{ pathname: '/', params: { teamId: team.id } }} asChild>
         <Pressable
-          accessibilityRole="button"
           accessibilityLabel={`${team.name}, ${taskCount}`}
           accessibilityHint="Mostra as tarefas do time"
           className="flex-1 flex-row items-center gap-3 rounded-l-2xl p-4 active:bg-neutral-50"

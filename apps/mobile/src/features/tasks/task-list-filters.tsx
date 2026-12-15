@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 
 import { Chip } from '@/components/ui/chip';
 import { IconButton } from '@/components/ui/icon-button';
+import { OfflineBanner } from '@/components/ui/offline-banner';
 import { SearchField } from '@/components/ui/search-field';
 import { TASK_STATUS_OPTIONS } from '@/domain/task-status';
 
@@ -30,8 +31,9 @@ export function TaskListFilters({
   onOpenSort,
 }: TaskListFiltersProps) {
   return (
-    <View className="gap-3 border-b border-neutral-200 bg-neutral-50 pb-3 pt-2">
-      <View className="flex-row items-center gap-2 px-5">
+    <View className="gap-3 border-b border-neutral-200 bg-neutral-50 pb-3">
+      <OfflineBanner />
+      <View className="flex-row items-center gap-2 px-5 pt-2">
         <SearchField value={search} onChangeText={onSearchChange} placeholder="Buscar tarefas" />
         <IconButton
           icon="swap-vertical"

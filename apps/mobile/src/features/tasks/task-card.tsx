@@ -18,7 +18,6 @@ export function TaskCard({ task }: { task: Task }) {
   return (
     <Link href={{ pathname: '/tasks/[id]', params: { id: task.id } }} asChild>
       <Pressable
-        accessibilityRole="button"
         accessibilityHint="Abre os detalhes da tarefa"
         className="gap-2.5 rounded-2xl border border-neutral-200 bg-white p-4 active:bg-neutral-50"
       >

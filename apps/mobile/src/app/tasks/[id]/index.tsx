@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
 import { Card, SectionTitle } from '@/components/ui/card';
 import { IconButton } from '@/components/ui/icon-button';
+import { OfflineBanner } from '@/components/ui/offline-banner';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/screen-states';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { TeamBadge } from '@/components/ui/team-badge';
@@ -13,8 +14,8 @@ import { DueDateLabel } from '@/features/tasks/due-date-label';
 import { StatusSelector } from '@/features/tasks/status-selector';
 import { useDeleteTask, useTask, useUpdateTaskStatus } from '@/features/tasks/task-queries';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
-import { getErrorMessage, isApiError } from '@/lib/api/api-error';
-import { hapticSuccess } from '@/lib/haptics';
+import { isApiError } from '@/lib/api/api-error';
+import { hapticSelection, hapticSuccess } from '@/lib/haptics';
 import { palette } from '@/theme/palette';
 import { formatDateTime, formatIsoDate } from '@/utils/dates';
 
@@ -60,13 +61,10 @@ export default function TaskDetailScreen() {
 
   const current = task.data;
 
+  // Optimistic: the new status shows at once (errors roll back with an alert in the hook).
   const changeStatus = (status: TaskStatus) => {
-    updateStatus.mutate(status, {
-      onSuccess: hapticSuccess,
-      onError: (error) => {
-        Alert.alert('Não foi possível alterar o status', getErrorMessage(error));
-      },
-    });
+    hapticSelection();
+    updateStatus.mutate({ id: current.id, status });
   };
 
   const confirmDelete = () => {
@@ -76,15 +74,10 @@ export default function TaskDetailScreen() {
         text: 'Excluir',
         style: 'destructive',
         onPress: () => {
-          deleteTask.mutate(current.id, {
-            onSuccess: () => {
-              hapticSuccess();
-              router.back();
-            },
-            onError: (error) => {
-              Alert.alert('Não foi possível excluir', getErrorMessage(error));
-            },
-          });
+          // Optimistic: leave right away; a failure restores the task with an alert.
+          deleteTask.mutate(current.id);
+          hapticSuccess();
+          router.back();
         },
       },
     ]);
@@ -101,6 +94,7 @@ export default function TaskDetailScreen() {
           ),
         }}
       />
+      <OfflineBanner />
       <ScrollView
         contentContainerStyle={{ gap: 20, padding: 20, paddingBottom: insets.bottom + 24 }}
         refreshControl={
@@ -133,12 +127,12 @@ export default function TaskDetailScreen() {
 
         <View className="gap-2">
           <SectionTitle>Status</SectionTitle>
-          <StatusSelector
-            value={current.status}
-            onChange={changeStatus}
-            disabled={updateStatus.isPending}
-            pendingStatus={updateStatus.isPending ? updateStatus.variables : undefined}
-          />
+          <StatusSelector value={current.status} onChange={changeStatus} />
+          {updateStatus.isPaused && (
+            <Text accessibilityLiveRegion="polite" className="text-sm text-warning-800">
+              Sem conexão: a alteração será enviada quando a internet voltar.
+            </Text>
+          )}
         </View>
 
         <View className="gap-2">

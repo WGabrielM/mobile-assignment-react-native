@@ -2,10 +2,8 @@ import {
   getNextOffset,
   type CreateTaskInput,
   type ListTasksParams,
-  type PaginatedResponse,
   type ReplaceTaskInput,
   type Task,
-  type TaskStatus,
 } from '@team-tasks/shared';
 import {
   keepPreviousData,
@@ -13,18 +11,28 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
-  type InfiniteData,
   type QueryClient,
 } from '@tanstack/react-query';
+import { Alert } from 'react-native';
 
 import { api } from '@/lib/api';
+import { getErrorMessage } from '@/lib/api/api-error';
+import { taskMutationKeys, type UpdateTaskStatusVariables } from '@/lib/query/mutation-defaults';
 import { taskKeys, teamKeys } from '@/lib/query/query-keys';
+
+import {
+  findCachedTask,
+  removeCachedTask,
+  restoreTaskCache,
+  snapshotTaskCache,
+  updateCachedTask,
+  type TaskCacheSnapshot,
+  type TaskPages,
+} from './task-cache';
 
 export const TASKS_PAGE_SIZE = 20;
 
 export type TaskListParams = Omit<ListTasksParams, 'offset' | 'limit'>;
-
-type TaskPages = InfiniteData<PaginatedResponse<Task>, number>;
 
 /**
  * Offset pagination can repeat an item across pages when tasks are created while
@@ -69,14 +77,6 @@ export function useTask(id: string) {
   });
 }
 
-export const findCachedTask = (queryClient: QueryClient, id: string): Task | undefined => {
-  for (const [, data] of queryClient.getQueriesData<TaskPages>({ queryKey: taskKeys.lists() })) {
-    const task = data?.pages.flatMap((page) => page.data).find((item) => item.id === id);
-    if (task) return task;
-  }
-  return undefined;
-};
-
 /** Lists depend on every field (filters, sort) and team counters on the links. */
 const refreshAfterWrite = (queryClient: QueryClient) => {
   void queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
@@ -107,27 +107,62 @@ export function useReplaceTask(id: string) {
   });
 }
 
-/** Quick action of the detail screen. */
+/**
+ * Quick status change, optimistic and offline-capable: the new status shows at once
+ * everywhere; offline, the request waits for the connection (even across restarts, see
+ * `mutation-defaults.ts`); on failure the previous state is restored.
+ */
 export function useUpdateTaskStatus(id: string) {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: (status: TaskStatus) => api.tasks.patch(id, { status }),
+  return useMutation<Task, Error, UpdateTaskStatusVariables, { snapshot: TaskCacheSnapshot }>({
+    mutationKey: taskMutationKeys.updateStatus,
+    // Successive changes to the same task are sent in order, so the last one wins.
+    scope: { id: `task-status:${id}` },
+    onMutate: async ({ status }) => {
+      // An in-flight fetch must not overwrite the optimistic value with stale data.
+      await queryClient.cancelQueries({ queryKey: taskKeys.all });
+      const snapshot = snapshotTaskCache(queryClient);
+      updateCachedTask(queryClient, id, (task) => ({ ...task, status }));
+      return { snapshot };
+    },
+    onError: (error, _variables, context) => {
+      if (context) restoreTaskCache(queryClient, context.snapshot);
+      Alert.alert('Não foi possível alterar o status', getErrorMessage(error));
+    },
     onSuccess: (task) => {
-      queryClient.setQueryData(taskKeys.detail(id), task);
+      updateCachedTask(queryClient, id, () => task);
+    },
+    onSettled: () => {
+      // Status filters and sort order may have changed.
       void queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
     },
   });
 }
 
+/**
+ * Optimistic delete: the task leaves the lists immediately (the detail screen closes
+ * without waiting) and comes back with an alert if the server refuses.
+ */
 export function useDeleteTask() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: (id: string) => api.tasks.remove(id),
-    // The detail query is left alone: its screen is still mounted while navigating back, and
+  return useMutation<unknown, Error, string, { snapshot: TaskCacheSnapshot }>({
+    mutationFn: (id) => api.tasks.remove(id),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: taskKeys.lists() });
+      const snapshot = snapshotTaskCache(queryClient);
+      removeCachedTask(queryClient, id);
+      return { snapshot };
+    },
+    // Hook-level callbacks: they still run after the detail screen has unmounted.
+    onError: (error, _id, context) => {
+      if (context) restoreTaskCache(queryClient, context.snapshot);
+      Alert.alert('Não foi possível excluir a tarefa', getErrorMessage(error));
+    },
+    // The detail query is left alone: its screen may still be mounted while closing, and
     // refetching it would flash a 404. Unused, it is garbage-collected.
-    onSuccess: () => {
+    onSettled: () => {
       refreshAfterWrite(queryClient);
     },
   });

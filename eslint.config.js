@@ -82,11 +82,16 @@ export default defineConfig(
 
   // Tests may use non-null assertions on fixtures they just created, and pass mocked
   // methods to `expect(...)` (unbound-method is a known false positive for mocks).
+  // `jest.mock` factories are hoisted above imports, so they type modules with `import()`.
   {
-    files: ['**/*.test.ts', '**/*.test.tsx'],
+    files: ['**/*.test.ts', '**/*.test.tsx', 'apps/mobile/test/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/unbound-method': 'off',
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { prefer: 'type-imports', fixStyle: 'inline-type-imports', disallowTypeAnnotations: false },
+      ],
     },
   },
 
