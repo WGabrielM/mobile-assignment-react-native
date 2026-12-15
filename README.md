@@ -7,15 +7,15 @@ em **Node.js (Fastify) + TypeScript** com **PostgreSQL**, organizados em um mono
 [`/docs`](https://team-tasks-api-rskw.onrender.com/docs). No plano free o serviço hiberna sem uso:
 a primeira requisição pode levar cerca de 1 minuto.
 
-| Requisito do teste                                              | Onde está                                                                                                                    |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| CRUD de times e tarefas (API + interface)                       | `apps/api/src/modules/*`, telas em `apps/mobile/src/app`                                                                     |
-| Listagem com `teamId`, `status`, `search`, ordenação, paginação | `GET /api/tasks` + aba Tarefas (filtros na URL, scroll infinito)                                                             |
-| Alterar status atualiza backend e UI                            | Detalhe da tarefa (atualização otimista, funciona offline)                                                                   |
-| Cor do time como chip na tarefa                                 | `TeamBadge` (texto com contraste calculado pela cor)                                                                         |
-| Formulários com validação (título ≥ 3 caracteres)               | react-hook-form + **o mesmo schema zod da API**                                                                              |
-| Seeds (3 times, 10 tarefas)                                     | `npm run seed`                                                                                                               |
-| Diferenciais                                                    | Offline-first, optimistic updates, testes (unit, integração, componentes e telas), Docker, CI, scripts `start`/`test`/`seed` |
+| Requisito do teste                                              | Onde está                                                                                                                                     |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| CRUD de times e tarefas (API + interface)                       | `apps/api/src/modules/*`, telas em `apps/mobile/src/app`                                                                                      |
+| Listagem com `teamId`, `status`, `search`, ordenação, paginação | `GET /api/tasks` + aba Tarefas (filtros na URL, scroll infinito)                                                                              |
+| Alterar status atualiza backend e UI                            | Detalhe da tarefa (atualização otimista, funciona offline)                                                                                    |
+| Cor do time como chip na tarefa                                 | `TeamBadge` (texto com contraste calculado pela cor)                                                                                          |
+| Formulários com validação (título ≥ 3 caracteres)               | react-hook-form + **o mesmo schema zod da API**                                                                                               |
+| Seeds (3 times, 10 tarefas)                                     | `npm run seed`                                                                                                                                |
+| Diferenciais                                                    | Offline-first, optimistic updates, deploy (Render), testes (unit, integração, componentes e telas), Docker, CI, scripts `start`/`test`/`seed` |
 
 ## Sumário
 
@@ -57,8 +57,9 @@ Pronto: o app abre com 3 times e 10 tarefas.
 **Como o app encontra a API:** sem nenhuma configuração. Ele usa o endereço da máquina onde o
 Expo está rodando, na porta 3333. Isso funciona no simulador iOS, no emulador Android (que acessa o
 computador por `10.0.2.2`) e em um celular **na mesma rede Wi-Fi**. No celular físico, se não
-carregar, libere a porta 3333 no firewall do computador. Para apontar para outra API (deploy,
-túnel), copie `apps/mobile/.env.example` para `apps/mobile/.env` e defina `EXPO_PUBLIC_API_URL`.
+carregar, libere a porta 3333 no firewall do computador. Para apontar para outra API (como a
+publicada em `https://team-tasks-api-rskw.onrender.com` ou um túnel), copie `apps/mobile/.env.example`
+para `apps/mobile/.env` e defina `EXPO_PUBLIC_API_URL`.
 
 ### Scripts (raiz)
 
@@ -262,7 +263,8 @@ Base: `http://localhost:3333`. Documentação interativa (Swagger UI, OpenAPI 3.
 - Ordenação: `sort=campo` (crescente) ou `sort=-campo` (decrescente).
   Tarefas: `createdAt`, `updatedAt`, `dueDate`, `title`, `status` (padrão `-createdAt`).
   Times: `name`, `createdAt` (padrão `name`).
-- `search`: busca no título (tarefas) ou nome (times), sem diferenciar maiúsculas.
+- `search`: busca no título e na descrição (tarefas) ou no nome e na descrição (times), sem
+  diferenciar maiúsculas.
 - `status`: `PENDING` | `IN_PROGRESS` | `DONE` (Pendente | Em Progresso | Concluída).
 - `dueDate`: `AAAA-MM-DD`. `colorHex`: `#RRGGBB` (normalizado para maiúsculas).
 - `PUT` substitui o recurso inteiro; `PATCH` altera só os campos enviados (`null` limpa um campo).
