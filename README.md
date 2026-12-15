@@ -87,6 +87,12 @@ para `apps/mobile/.env` e defina `EXPO_PUBLIC_API_URL`.
 - **API inteira em containers** (sem Node local para a API):
   `docker compose --profile full up -d --build` sobe PostgreSQL, aplica as migrations e inicia a
   API com a imagem de produção em `http://localhost:3333`.
+- **Expo Go no iPhone pede login** ("You need to be signed in to Expo Go and Expo CLI"): no iOS, o
+  Expo Go só abre o projeto se ele e o Expo CLI estiverem na mesma conta Expo (gratuita). Rode
+  `npx expo login` no computador, entre com a mesma conta no Expo Go e reinicie o `npm run mobile`.
+  No Android, no emulador e no simulador iOS não é preciso.
+- **"Unable to resolve module ../../App"**: o Expo foi iniciado na raiz do repositório. Use
+  `npm run mobile`, ou rode `npx expo start` dentro de `apps/mobile`.
 
 ---
 
