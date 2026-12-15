@@ -164,6 +164,12 @@ HTTP (Fastify routes)  →  Service  →  Repository (interface)  →  Prisma (i
   centralizados, React Compiler ativo.
 - **Acessibilidade**: rótulos e papéis em todos os controles, estados (`selected`, `checked`,
   `busy`), cor do texto dos chips escolhida pelo contraste WCAG da cor do time.
+- **Interface inspirada no mockup do Figma**: tema escuro, verde como cor de ação, ícone de
+  pessoas na cor de cada time, títulos centralizados e botão principal largo no rodapé. Do nosso
+  layout ficaram o que o teste pede e o mockup não mostra: abas, filtros por status e time, busca,
+  ordenação, prazo, chips coloridos nas tarefas e a tela de detalhe com troca rápida de status. Os
+  tokens de cor ficam em `apps/mobile/src/theme/palette.ts`, todos com contraste AA (≥ 4,5:1)
+  para texto.
 
 ### Offline-first e atualizações otimistas
 
@@ -594,5 +600,3 @@ Para validar a imagem localmente: `docker compose --profile full up -d --build`.
 - **`npm audit`** aponta avisos moderados em `glob`/`minimatch` (ReDoS), dependências internas
   do Jest e do Expo CLI que só processam caminhos de arquivo do próprio projeto. A correção depende
   de versões maiores desses pacotes upstream.
-- O **mockup do Figma** não estava acessível (arquivo restrito); o layout é próprio, simples e
-  consistente, como o teste permite.
