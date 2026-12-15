@@ -3,6 +3,10 @@
 Gestão de **Times** e **Tarefas**: app mobile em **React Native (Expo) + TypeScript** e API REST
 em **Node.js (Fastify) + TypeScript** com **PostgreSQL**, organizados em um monorepo.
 
+**API publicada (Render):** <https://team-tasks-api-rskw.onrender.com> · documentação interativa em
+[`/docs`](https://team-tasks-api-rskw.onrender.com/docs). No plano free o serviço hiberna sem uso:
+a primeira requisição pode levar cerca de 1 minuto.
+
 | Requisito do teste                                              | Onde está                                                                                                                    |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | CRUD de times e tarefas (API + interface)                       | `apps/api/src/modules/*`, telas em `apps/mobile/src/app`                                                                     |
@@ -515,7 +519,7 @@ A API tem um `Dockerfile` multi-stage (`apps/api/Dockerfile`, contexto na raiz d
 
 ### Render (Blueprint)
 
-O [`render.yaml`](render.yaml) descreve a API e o PostgreSQL 18 (ambos no plano free, região
+Publicada em <https://team-tasks-api-rskw.onrender.com>. O [`render.yaml`](render.yaml) descreve a API e o PostgreSQL 18 (ambos no plano free, região
 Virginia):
 
 1. No painel do Render: **New → Blueprint**, conecte este repositório e clique em **Deploy
