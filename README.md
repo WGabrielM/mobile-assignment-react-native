@@ -508,9 +508,34 @@ A API tem um `Dockerfile` multi-stage (`apps/api/Dockerfile`, contexto na raiz d
 - **`runtime`**: imagem de produção enxuta (só dependências de produção + código compilado, usuário
   sem privilégios, `HEALTHCHECK` em `/health`);
 - **`migrate`**: job que aplica as migrations (`prisma migrate deploy`) e termina. Deve rodar antes
-  de cada deploy (no Compose, a API só sobe se ele terminar com sucesso).
+  de cada deploy (no Compose, a API só sobe se ele terminar com sucesso);
+- **`release`** (último estágio, o padrão sem `--target`): aplica as migrations e sobe o servidor
+  no mesmo container. Existe para plataformas que não escolhem o estágio do build nem rodam um job
+  de pré-deploy (o Render, no plano free). `migrate deploy` é idempotente, então reiniciar é seguro.
 
-Em qualquer plataforma de containers (Render, Railway, Fly.io, Cloud Run, ECS):
+### Render (Blueprint)
+
+O [`render.yaml`](render.yaml) descreve a API e o PostgreSQL 18 (ambos no plano free, região
+Virginia):
+
+1. No painel do Render: **New → Blueprint**, conecte este repositório e clique em **Deploy
+   Blueprint**. O Render cria o banco, faz o build do estágio `release` e publica a API com
+   health check em `/health`. Cada push no `main` gera um novo deploy.
+2. Dados de demonstração (opcional, uma vez): copie a **External Database URL** do banco no painel
+   e rode o seed da sua máquina:
+
+   ```bash
+   DATABASE_URL='<external database url>?sslmode=require' NODE_ENV=development npm run seed
+   ```
+
+3. No app, defina `EXPO_PUBLIC_API_URL` com a URL pública do serviço (em `apps/mobile/.env`).
+
+No plano free o serviço hiberna após 15 minutos sem tráfego (a primeira requisição depois disso
+leva cerca de 1 minuto) e o banco expira em 30 dias.
+
+### Outras plataformas
+
+Em qualquer plataforma de containers (Railway, Fly.io, Cloud Run, ECS):
 
 1. Crie um PostgreSQL gerenciado e defina `DATABASE_URL` (e `NODE_ENV=production`).
 2. Rode a imagem `--target migrate` como passo de pré-deploy (ou _release command_).

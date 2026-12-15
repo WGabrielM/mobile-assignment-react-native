@@ -1,0 +1,27 @@
+# Render Blueprint: the API (Docker) and its PostgreSQL. Create it from the Render dashboard
+# with New > Blueprint, pointing at this repository. See README, section 7.
+databases:
+  - name: team-tasks-db
+    plan: free
+    region: virginia
+    postgresMajorVersion: '18'
+    databaseName: team_tasks
+    user: team_tasks
+
+services:
+  - type: web
+    name: team-tasks-api
+    runtime: docker
+    plan: free
+    region: virginia
+    # Render builds the Dockerfile's last stage (`release`): migrations, then the server.
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: team-tasks-db
+          property: connectionString

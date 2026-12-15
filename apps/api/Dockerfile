@@ -1,6 +1,7 @@
 # API images. Build from the repository root (the monorepo is the build context):
-#   docker build -f apps/api/Dockerfile -t team-tasks-api .                      (server)
+#   docker build -f apps/api/Dockerfile --target runtime -t team-tasks-api .     (server)
 #   docker build -f apps/api/Dockerfile --target migrate -t team-tasks-migrate .  (migrations)
+#   docker build -f apps/api/Dockerfile --target release -t team-tasks-release . (both, Render)
 
 # --- Build: compile the shared contract and the API --------------------------------------
 FROM node:22-alpine AS build
@@ -53,3 +54,14 @@ EXPOSE 3333
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s \
   CMD wget -qO- "http://127.0.0.1:${PORT:-3333}/health" > /dev/null || exit 1
 CMD ["node", "--enable-source-maps", "dist/server.js"]
+
+# --- Release: migrations on boot, then the server (platforms without build targets) ------
+# Render (render.yaml) always builds the last stage and offers no pre-deploy job on its free
+# plan, so this image applies pending migrations before starting the server. `migrate
+# deploy` is idempotent and serialised by an advisory lock, so restarts are safe. Where the
+# platform can run the `migrate` job separately, prefer it with the lean `runtime` image.
+FROM migrate AS release
+ENV NODE_ENV=production \
+    NPM_CONFIG_UPDATE_NOTIFIER=false
+EXPOSE 3333
+CMD ["sh", "-c", "npx prisma migrate deploy && exec node --enable-source-maps dist/server.js"]
