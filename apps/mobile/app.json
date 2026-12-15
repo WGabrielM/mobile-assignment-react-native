@@ -6,7 +6,8 @@
     "scheme": "teamtasks",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#202024",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.teamtasks.app"

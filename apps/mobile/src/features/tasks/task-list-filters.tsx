@@ -6,6 +6,7 @@ import { IconButton } from '@/components/ui/icon-button';
 import { OfflineBanner } from '@/components/ui/offline-banner';
 import { SearchField } from '@/components/ui/search-field';
 import { TASK_STATUS_OPTIONS } from '@/domain/task-status';
+import { palette } from '@/theme/palette';
 
 export interface TaskListFiltersProps {
   search: string;
@@ -31,15 +32,21 @@ export function TaskListFilters({
   onOpenSort,
 }: TaskListFiltersProps) {
   return (
-    <View className="gap-3 border-b border-neutral-200 bg-neutral-50 pb-3">
+    <View className="gap-3 border-b border-neutral-600 pb-3">
       <OfflineBanner />
-      <View className="flex-row items-center gap-2 px-5 pt-2">
-        <SearchField value={search} onChangeText={onSearchChange} placeholder="Buscar tarefas" />
+      <View className="flex-row items-center gap-2 px-5">
+        <SearchField
+          value={search}
+          onChangeText={onSearchChange}
+          placeholder="Buscar tarefas"
+          className="flex-1"
+        />
         <IconButton
           icon="swap-vertical"
           accessibilityLabel="Ordenar tarefas"
           onPress={onOpenSort}
-          className="h-11 w-11 rounded-xl border border-neutral-200 bg-white"
+          color={palette.primary[300]}
+          className="h-12 w-12 rounded-lg bg-neutral-900"
         />
       </View>
 

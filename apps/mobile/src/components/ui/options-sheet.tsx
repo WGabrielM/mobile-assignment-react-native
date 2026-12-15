@@ -37,15 +37,15 @@ export function OptionsSheet<TValue extends string>({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Fechar"
-        className="flex-1 bg-black/40"
+        className="flex-1 bg-black/60"
         onPress={onClose}
       />
       <View
-        className="rounded-t-3xl bg-white px-2 pt-3"
+        className="rounded-t-2xl bg-neutral-700 px-2 pt-3"
         style={{ paddingBottom: insets.bottom + 12 }}
       >
-        <View className="mb-2 h-1 w-10 self-center rounded-full bg-neutral-300" />
-        <Text accessibilityRole="header" className="px-4 py-2 text-base font-bold text-neutral-900">
+        <View className="mb-2 h-1 w-10 self-center rounded-full bg-neutral-500" />
+        <Text accessibilityRole="header" className="px-4 py-2 text-base font-bold text-neutral-100">
           {title}
         </Text>
         {options.map((option) => {
@@ -61,17 +61,17 @@ export function OptionsSheet<TValue extends string>({
                 onSelect(option.value);
                 onClose();
               }}
-              className="min-h-12 flex-row items-center justify-between rounded-xl px-4 active:bg-neutral-100"
+              className="min-h-12 flex-row items-center justify-between rounded-lg px-4 active:bg-neutral-600"
             >
               <Text
                 className={cn(
                   'text-base',
-                  isSelected ? 'font-semibold text-primary-700' : 'text-neutral-800',
+                  isSelected ? 'font-semibold text-primary-300' : 'text-neutral-200',
                 )}
               >
                 {option.label}
               </Text>
-              {isSelected && <Ionicons name="checkmark" size={20} color={palette.primary[600]} />}
+              {isSelected && <Ionicons name="checkmark" size={20} color={palette.primary[300]} />}
             </Pressable>
           );
         })}

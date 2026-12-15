@@ -10,24 +10,26 @@ const tabIcon = (icon: IconName, focusedIcon: IconName) =>
       <Ionicons
         name={focused ? focusedIcon : icon}
         size={size}
-        color={focused ? palette.primary[600] : palette.neutral[400]}
+        color={focused ? palette.primary[300] : palette.neutral[400]}
       />
     );
   };
 
+// Each tab draws its own centered heading (`ScreenHeader`), so the navigator header is off.
 // Each tab gets an explicit accessibility label: Android would otherwise fold the icon glyph
 // into the name it announces (", Tarefas").
 export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: palette.primary[600],
+        headerShown: false,
+        tabBarActiveTintColor: palette.primary[300],
         tabBarInactiveTintColor: palette.neutral[400],
-        tabBarStyle: { borderTopColor: palette.neutral[200] },
-        headerStyle: { backgroundColor: palette.neutral[50] },
-        headerTitleStyle: { fontWeight: '700', color: palette.neutral[900] },
-        headerShadowVisible: false,
-        sceneStyle: { backgroundColor: palette.neutral[50] },
+        tabBarStyle: {
+          backgroundColor: palette.neutral[900],
+          borderTopColor: palette.neutral[600],
+        },
+        sceneStyle: { backgroundColor: palette.neutral[800] },
       }}
     >
       <Tabs.Screen

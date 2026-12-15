@@ -13,10 +13,10 @@ export function OfflineBanner() {
     <View
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      className="flex-row items-center gap-2 bg-warning-100 px-5 py-2"
+      className="flex-row items-center gap-2 bg-warning-950 px-5 py-2"
     >
-      <Ionicons name="cloud-offline-outline" size={16} color={palette.warning[800]} />
-      <Text className="flex-1 text-xs font-medium text-warning-800">
+      <Ionicons name="cloud-offline-outline" size={16} color={palette.warning[300]} />
+      <Text className="flex-1 text-xs font-medium text-warning-300">
         Sem conexão. Mostrando dados salvos no aparelho.
       </Text>
     </View>

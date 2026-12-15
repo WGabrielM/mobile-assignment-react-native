@@ -13,7 +13,7 @@ export function StatusBadge({ status }: { status: TaskStatus }) {
       accessibilityLabel={`Status: ${meta.label}`}
       className={cn('self-start rounded-full px-2.5 py-0.5', meta.badgeClassName)}
     >
-      <Text className={cn('text-xs font-semibold', meta.textClassName)}>{meta.label}</Text>
+      <Text className={cn('text-xs font-bold', meta.textClassName)}>{meta.label}</Text>
     </View>
   );
 }

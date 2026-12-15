@@ -13,7 +13,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Alert, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { Card, SectionTitle } from '@/components/ui/card';
+import { FormHeader } from '@/components/ui/form-header';
 import { FormScreen } from '@/components/ui/form-screen';
 import { TeamBadge } from '@/components/ui/team-badge';
 import { TextField } from '@/components/ui/text-field';
@@ -32,6 +32,9 @@ export const toTeamFormValues = (team?: Team): TeamInput => ({
 });
 
 export interface TeamFormProps {
+  /** Heading shown above the fields (e.g. "Novo time"). */
+  title: string;
+  subtitle: string;
   defaultValues: TeamInput;
   submitLabel: string;
   onSubmit: (command: TeamCommand) => Promise<unknown>;
@@ -39,7 +42,14 @@ export interface TeamFormProps {
   footer?: ReactNode;
 }
 
-export function TeamForm({ defaultValues, submitLabel, onSubmit, footer }: TeamFormProps) {
+export function TeamForm({
+  title,
+  subtitle,
+  defaultValues,
+  submitLabel,
+  onSubmit,
+  footer,
+}: TeamFormProps) {
   const {
     control,
     handleSubmit,
@@ -47,7 +57,8 @@ export function TeamForm({ defaultValues, submitLabel, onSubmit, footer }: TeamF
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(teamInputSchema), defaultValues });
   const [name, colorHex] = useWatch({ control, name: ['name', 'colorHex'] });
-  const previewColor = colorHexSchema.safeParse(colorHex);
+  const parsedColor = colorHexSchema.safeParse(colorHex);
+  const previewColor = parsedColor.success ? parsedColor.data : DEFAULT_TEAM_COLOR;
 
   const submit = handleSubmit(async (command) => {
     try {
@@ -60,15 +71,27 @@ export function TeamForm({ defaultValues, submitLabel, onSubmit, footer }: TeamF
   });
 
   return (
-    <FormScreen>
-      <Card className="items-center gap-3 py-5">
-        <SectionTitle>Pré-visualização</SectionTitle>
-        <TeamBadge
-          name={name.trim() || 'Nome do time'}
-          colorHex={previewColor.success ? previewColor.data : DEFAULT_TEAM_COLOR}
-          size="md"
-        />
-      </Card>
+    <FormScreen
+      footer={
+        <>
+          <Button
+            label={submitLabel}
+            icon="checkmark"
+            loading={isSubmitting}
+            onPress={() => void submit()}
+          />
+          {footer}
+        </>
+      }
+    >
+      {/* The icon and the chip preview the chosen color live. */}
+      <View className="items-center gap-3">
+        <FormHeader icon="people-outline" title={title} subtitle={subtitle} color={previewColor} />
+        {/* A row centers the chip: the badge aligns itself to the start of a column. */}
+        <View className="flex-row justify-center">
+          <TeamBadge name={name.trim() || 'Nome do time'} colorHex={previewColor} size="md" />
+        </View>
+      </View>
 
       <Controller
         control={control}
@@ -118,16 +141,6 @@ export function TeamForm({ defaultValues, submitLabel, onSubmit, footer }: TeamF
           />
         )}
       />
-
-      <View className="gap-3">
-        <Button
-          label={submitLabel}
-          icon="checkmark"
-          loading={isSubmitting}
-          onPress={() => void submit()}
-        />
-        {footer}
-      </View>
     </FormScreen>
   );
 }

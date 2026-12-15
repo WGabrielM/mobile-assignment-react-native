@@ -65,8 +65,8 @@ export function DateField({
       <FieldLabel label={label} />
       <View
         className={cn(
-          'min-h-12 flex-row items-center rounded-xl border bg-white pl-4',
-          error ? 'border-danger-500' : 'border-neutral-300',
+          'min-h-14 flex-row items-center rounded-lg border bg-neutral-900 pl-4',
+          error ? 'border-danger-300' : 'border-neutral-900',
         )}
       >
         <Pressable
@@ -74,10 +74,10 @@ export function DateField({
           accessibilityLabel={`${label}: ${value ? formatIsoDate(value) : placeholder}`}
           accessibilityHint="Abre o calendário"
           onPress={openPicker}
-          className="min-h-12 flex-1 flex-row items-center gap-3"
+          className="min-h-14 flex-1 flex-row items-center gap-3"
         >
-          <Ionicons name="calendar-outline" size={20} color={palette.neutral[500]} />
-          <Text className={cn('text-base', value ? 'text-neutral-900' : 'text-neutral-400')}>
+          <Ionicons name="calendar-outline" size={20} color={palette.primary[300]} />
+          <Text className={cn('text-base', value ? 'text-neutral-100' : 'text-neutral-400')}>
             {value ? formatIsoDate(value) : placeholder}
           </Text>
         </Pressable>
@@ -90,20 +90,21 @@ export function DateField({
               onChange(null);
               setIosPickerOpen(false);
             }}
-            className="h-12 w-12 items-center justify-center"
+            className="h-14 w-12 items-center justify-center"
           >
             <Ionicons name="close-circle" size={20} color={palette.neutral[400]} />
           </Pressable>
         )}
       </View>
       {iosPickerOpen && (
-        <View className="rounded-xl border border-neutral-200 bg-white">
+        <View className="rounded-lg bg-neutral-700">
           <DateTimePicker
             value={pickerValue}
             mode="date"
             display="inline"
             locale="pt-BR"
-            accentColor={palette.primary[600]}
+            accentColor={palette.primary[300]}
+            themeVariant="dark"
             onValueChange={(_event, date) => {
               onChange(todayIsoDate(date));
               setIosPickerOpen(false);

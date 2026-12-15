@@ -15,8 +15,8 @@ export function LoadingState({ label = 'Carregando…' }: { label?: string }) {
       accessibilityLabel={label}
       className="flex-1 items-center justify-center gap-3 p-8"
     >
-      <ActivityIndicator size="large" color={palette.primary[600]} />
-      <Text className="text-sm text-neutral-500">{label}</Text>
+      <ActivityIndicator size="large" color={palette.primary[300]} />
+      <Text className="text-sm text-neutral-300">{label}</Text>
     </View>
   );
 }
@@ -31,17 +31,17 @@ export interface EmptyStateProps {
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
     <View className="flex-1 items-center justify-center gap-3 p-8">
-      <View className="h-16 w-16 items-center justify-center rounded-full bg-primary-50">
-        <Ionicons name={icon} size={30} color={palette.primary[500]} />
+      <View className="h-16 w-16 items-center justify-center rounded-full bg-primary-950">
+        <Ionicons name={icon} size={30} color={palette.primary[300]} />
       </View>
       <Text
         accessibilityRole="header"
-        className="text-center text-lg font-semibold text-neutral-900"
+        className="text-center text-lg font-semibold text-neutral-100"
       >
         {title}
       </Text>
       {description && (
-        <Text className="max-w-xs text-center text-sm text-neutral-500">{description}</Text>
+        <Text className="max-w-xs text-center text-sm text-neutral-300">{description}</Text>
       )}
       {action}
     </View>

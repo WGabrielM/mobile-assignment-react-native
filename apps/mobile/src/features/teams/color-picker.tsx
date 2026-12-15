@@ -36,7 +36,7 @@ export function ColorPicker({ value, onChange, onBlur, error }: ColorPickerProps
               }}
               className={cn(
                 'h-11 w-11 items-center justify-center rounded-full border-2',
-                selected ? 'border-neutral-900' : 'border-transparent',
+                selected ? 'border-neutral-100' : 'border-transparent',
               )}
             >
               <View

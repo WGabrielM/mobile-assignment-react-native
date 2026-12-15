@@ -21,6 +21,8 @@ export default function EditTaskScreen() {
 
   return (
     <TaskForm
+      title="Editar tarefa"
+      subtitle="Atualize os dados, o status ou os times da tarefa"
       defaultValues={toTaskFormValues(task.data)}
       submitLabel="Salvar alterações"
       onSubmit={async (command) => {

@@ -13,6 +13,8 @@ export default function NewTaskScreen() {
 
   return (
     <TaskForm
+      title="Nova tarefa"
+      subtitle="Descreva a tarefa e escolha os times responsáveis"
       defaultValues={toTaskFormValues(undefined, { teamId })}
       submitLabel="Criar tarefa"
       onSubmit={async (command) => {

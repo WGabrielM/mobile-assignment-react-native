@@ -22,8 +22,8 @@ import { formatDateTime, formatIsoDate } from '@/utils/dates';
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <View className="flex-row justify-between gap-4 py-2.5">
-      <Text className="text-sm text-neutral-500">{label}</Text>
-      <Text className="flex-1 text-right text-sm font-medium text-neutral-800">{value}</Text>
+      <Text className="text-sm text-neutral-300">{label}</Text>
+      <Text className="flex-1 text-right text-sm font-medium text-neutral-100">{value}</Text>
     </View>
   );
 }
@@ -101,8 +101,9 @@ export default function TaskDetailScreen() {
           <RefreshControl
             refreshing={pullToRefresh.refreshing}
             onRefresh={pullToRefresh.onRefresh}
-            tintColor={palette.primary[600]}
-            colors={[palette.primary[600]]}
+            tintColor={palette.primary[300]}
+            colors={[palette.primary[500]]}
+            progressBackgroundColor={palette.neutral[700]}
           />
         }
       >
@@ -111,7 +112,7 @@ export default function TaskDetailScreen() {
             <StatusBadge status={current.status} />
             {current.dueDate && <DueDateLabel dueDate={current.dueDate} status={current.status} />}
           </View>
-          <Text accessibilityRole="header" className="text-2xl font-bold text-neutral-900">
+          <Text accessibilityRole="header" className="text-2xl font-bold text-neutral-100">
             {current.title}
           </Text>
           {current.teams.length > 0 ? (
@@ -121,7 +122,7 @@ export default function TaskDetailScreen() {
               ))}
             </View>
           ) : (
-            <Text className="text-sm text-neutral-500">Sem time atribuído</Text>
+            <Text className="text-sm text-neutral-300">Sem time atribuído</Text>
           )}
         </Card>
 
@@ -129,7 +130,7 @@ export default function TaskDetailScreen() {
           <SectionTitle>Status</SectionTitle>
           <StatusSelector value={current.status} onChange={changeStatus} />
           {updateStatus.isPaused && (
-            <Text accessibilityLiveRegion="polite" className="text-sm text-warning-800">
+            <Text accessibilityLiveRegion="polite" className="text-sm text-warning-300">
               Sem conexão: a alteração será enviada quando a internet voltar.
             </Text>
           )}
@@ -141,7 +142,9 @@ export default function TaskDetailScreen() {
             <Text
               selectable
               className={
-                current.description ? 'text-base text-neutral-800' : 'text-base text-neutral-400'
+                current.description
+                  ? 'text-base leading-6 text-neutral-200'
+                  : 'text-base text-neutral-300'
               }
             >
               {current.description ?? 'Sem descrição.'}

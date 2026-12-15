@@ -53,6 +53,8 @@ export default function EditTeamScreen() {
 
   return (
     <TeamForm
+      title="Editar time"
+      subtitle="Atualize o nome, a cor ou a descrição do time"
       defaultValues={toTeamFormValues(current)}
       submitLabel="Salvar alterações"
       onSubmit={async (command) => {
@@ -64,7 +66,7 @@ export default function EditTeamScreen() {
         <Button
           label="Excluir time"
           icon="trash-outline"
-          variant="ghost"
+          variant="danger-ghost"
           loading={deleteTeam.isPending}
           onPress={confirmDelete}
         />

@@ -7,7 +7,7 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
 interface TaskStatusMeta {
   label: string;
   icon: IconName;
-  /** Badge classes (background + text), from the design tokens. */
+  /** Badge classes (filled background + white text, all ≥ 4.5:1), from the design tokens. */
   badgeClassName: string;
   textClassName: string;
 }
@@ -17,20 +17,20 @@ export const TASK_STATUS_META: Record<TaskStatus, TaskStatusMeta> = {
   PENDING: {
     label: 'Pendente',
     icon: 'ellipse-outline',
-    badgeClassName: 'bg-warning-100',
-    textClassName: 'text-warning-800',
+    badgeClassName: 'bg-danger-500',
+    textClassName: 'text-white',
   },
   IN_PROGRESS: {
     label: 'Em progresso',
     icon: 'time-outline',
-    badgeClassName: 'bg-info-100',
-    textClassName: 'text-info-800',
+    badgeClassName: 'bg-warning-500',
+    textClassName: 'text-white',
   },
   DONE: {
     label: 'Concluída',
     icon: 'checkmark-circle',
-    badgeClassName: 'bg-success-100',
-    textClassName: 'text-success-800',
+    badgeClassName: 'bg-success-500',
+    textClassName: 'text-white',
   },
 };
 

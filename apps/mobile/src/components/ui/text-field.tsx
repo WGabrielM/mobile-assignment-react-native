@@ -35,11 +35,13 @@ export function TextField({
         accessibilityLabel={label}
         accessibilityHint={supportText}
         placeholderTextColor={palette.neutral[400]}
+        selectionColor={palette.primary[300]}
+        cursorColor={palette.primary[300]}
         multiline={multiline}
         textAlignVertical={multiline ? 'top' : 'center'}
         className={cn(
-          'min-h-12 rounded-xl border bg-white px-4 text-base text-neutral-900',
-          error ? 'border-danger-500' : 'border-neutral-300 focus:border-primary-500',
+          'min-h-14 rounded-lg border bg-neutral-900 px-4 text-base text-neutral-100',
+          error ? 'border-danger-300' : 'border-neutral-900 focus:border-primary-500',
           multiline && 'min-h-28 py-3',
         )}
         {...inputProps}
@@ -47,7 +49,7 @@ export function TextField({
       {supportText && (
         <Text
           accessibilityLiveRegion={error ? 'polite' : 'none'}
-          className={cn('text-sm', error ? 'text-danger-600' : 'text-neutral-500')}
+          className={cn('text-sm', error ? 'text-danger-300' : 'text-neutral-300')}
         >
           {supportText}
         </Text>

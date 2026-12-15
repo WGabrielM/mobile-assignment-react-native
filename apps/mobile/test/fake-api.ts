@@ -81,12 +81,21 @@ const assertUniqueName = (name: string, exceptId?: string) => {
 
 export const fakeApi = {
   teams: {
-    list: jest.fn((params: ListTeamsParams = {}, _signal?: AbortSignal) =>
-      paginate(
-        db.teams.map(withTaskCount).sort((a, b) => a.name.localeCompare(b.name)),
+    list: jest.fn((params: ListTeamsParams = {}, _signal?: AbortSignal) => {
+      // Same rule as the API: case-insensitive match on the name or the description.
+      const search = params.search?.toLowerCase();
+      const matches = (team: Team) =>
+        search === undefined ||
+        team.name.toLowerCase().includes(search) ||
+        (team.description?.toLowerCase().includes(search) ?? false);
+      return paginate(
+        db.teams
+          .filter(matches)
+          .map(withTaskCount)
+          .sort((a, b) => a.name.localeCompare(b.name)),
         params,
-      ),
-    ),
+      );
+    }),
     get: jest.fn((id: string, _signal?: AbortSignal) => settle(() => withTaskCount(findTeam(id)))),
     create: jest.fn((input: TeamInput) =>
       settle(() => {

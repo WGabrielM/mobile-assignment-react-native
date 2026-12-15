@@ -26,14 +26,14 @@ export function TeamMultiSelect({ value, onChange, error }: TeamMultiSelectProps
     <View className="gap-2">
       <FieldLabel label="Times" />
       {teams.isPending ? (
-        <ActivityIndicator className="self-start" color={palette.primary[600]} />
+        <ActivityIndicator className="self-start" color={palette.primary[300]} />
       ) : teams.isError ? (
         <View className="flex-row items-center gap-3">
-          <Text className="flex-1 text-sm text-neutral-500">{getErrorMessage(teams.error)}</Text>
+          <Text className="flex-1 text-sm text-neutral-300">{getErrorMessage(teams.error)}</Text>
           <Button label="Recarregar" variant="ghost" onPress={() => void teams.refetch()} />
         </View>
       ) : teams.data.length === 0 ? (
-        <Text className="text-sm text-neutral-500">Nenhum time cadastrado ainda.</Text>
+        <Text className="text-sm text-neutral-300">Nenhum time cadastrado ainda.</Text>
       ) : (
         <View accessibilityLabel="Times da tarefa" className="flex-row flex-wrap gap-2">
           {teams.data.map((team) => (
@@ -52,7 +52,7 @@ export function TeamMultiSelect({ value, onChange, error }: TeamMultiSelectProps
       {error ? (
         <FieldError message={error} />
       ) : (
-        <Text className="text-sm text-neutral-500">
+        <Text className="text-sm text-neutral-300">
           Opcional · até {TASK_MAX_TEAMS} times por tarefa.
         </Text>
       )}

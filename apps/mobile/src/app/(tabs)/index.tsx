@@ -3,9 +3,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native';
 
+import { BottomAction } from '@/components/ui/bottom-action';
 import { Button } from '@/components/ui/button';
-import { Fab } from '@/components/ui/fab';
 import { OptionsSheet } from '@/components/ui/options-sheet';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/screen-states';
 import {
   hasActiveFilters,
@@ -46,6 +47,7 @@ export default function TasksScreen() {
     teams.data && !teams.data.some((team) => team.id === filters.teamId)
       ? undefined
       : filters.teamId;
+  const selectedTeam = teamId ? teams.data?.find((team) => team.id === teamId) : undefined;
 
   const tasks = useTasksInfinite({
     teamId,
@@ -89,7 +91,7 @@ export default function TasksScreen() {
         keyExtractor={(task) => task.id}
         renderItem={({ item }) => <TaskCard task={item} />}
         style={{ opacity: tasks.isPlaceholderData ? 0.6 : 1 }}
-        contentContainerStyle={{ flexGrow: 1, gap: 12, padding: 20, paddingBottom: 112 }}
+        contentContainerStyle={{ flexGrow: 1, gap: 12, padding: 20 }}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         onEndReached={loadMore}
@@ -98,13 +100,14 @@ export default function TasksScreen() {
           <RefreshControl
             refreshing={pullToRefresh.refreshing}
             onRefresh={pullToRefresh.onRefresh}
-            tintColor={palette.primary[600]}
-            colors={[palette.primary[600]]}
+            tintColor={palette.primary[300]}
+            colors={[palette.primary[500]]}
+            progressBackgroundColor={palette.neutral[700]}
           />
         }
         ListHeaderComponent={
           items.length > 0 ? (
-            <Text accessibilityRole="summary" className="text-sm text-neutral-500">
+            <Text accessibilityRole="summary" className="text-sm text-neutral-300">
               {pluralize(total, 'tarefa', 'tarefas')} · {taskSortLabel(sort)}
             </Text>
           ) : undefined
@@ -127,7 +130,7 @@ export default function TasksScreen() {
         }
         ListFooterComponent={
           tasks.isFetchingNextPage ? (
-            <ActivityIndicator className="py-4" color={palette.primary[600]} />
+            <ActivityIndicator className="py-4" color={palette.primary[300]} />
           ) : tasks.isFetchNextPageError ? (
             <Button
               label="Erro ao carregar mais. Tentar novamente"
@@ -143,6 +146,14 @@ export default function TasksScreen() {
 
   return (
     <View className="flex-1">
+      <ScreenHeader
+        title="Tarefas"
+        subtitle={
+          selectedTeam
+            ? `Tarefas do time ${selectedTeam.name}`
+            : 'Acompanhe as tarefas de todos os times'
+        }
+      />
       <TaskListFilters
         search={searchInput}
         onSearchChange={setSearchInput}
@@ -158,12 +169,15 @@ export default function TasksScreen() {
 
       {renderList()}
 
-      <Fab
-        accessibilityLabel="Nova tarefa"
-        onPress={() => {
-          router.push({ pathname: '/tasks/new', params: teamId ? { teamId } : {} });
-        }}
-      />
+      <BottomAction>
+        <Button
+          label="Nova tarefa"
+          icon="add"
+          onPress={() => {
+            router.push({ pathname: '/tasks/new', params: teamId ? { teamId } : {} });
+          }}
+        />
+      </BottomAction>
 
       <OptionsSheet
         visible={sortOpen}

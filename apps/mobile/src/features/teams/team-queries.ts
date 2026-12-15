@@ -1,5 +1,6 @@
 import { getNextOffset, PAGINATION_MAX_LIMIT, type Team, type TeamInput } from '@team-tasks/shared';
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -12,14 +13,17 @@ import { taskKeys, teamKeys } from '@/lib/query/query-keys';
 
 export const TEAMS_PAGE_SIZE = 20;
 
-export function useTeamsInfinite() {
-  const params = { limit: TEAMS_PAGE_SIZE, sort: 'name' } as const;
+/** Teams tab list, optionally narrowed by a name/description search. */
+export function useTeamsInfinite(search?: string) {
+  const params = { limit: TEAMS_PAGE_SIZE, sort: 'name', ...(search ? { search } : {}) } as const;
 
   return useInfiniteQuery({
     queryKey: teamKeys.list(params),
     queryFn: ({ pageParam, signal }) => api.teams.list({ ...params, offset: pageParam }, signal),
     initialPageParam: 0,
     getNextPageParam: (lastPage) => getNextOffset(lastPage.meta),
+    // While a new search loads, the previous results stay on screen instead of a spinner.
+    placeholderData: keepPreviousData,
     select: (data) => ({
       teams: data.pages.flatMap((page) => page.data),
       total: data.pages.at(-1)?.meta.total ?? 0,

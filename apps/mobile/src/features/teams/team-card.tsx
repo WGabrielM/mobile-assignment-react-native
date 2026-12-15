@@ -5,62 +5,42 @@ import { Pressable, Text, View } from 'react-native';
 
 import { IconButton } from '@/components/ui/icon-button';
 import { palette } from '@/theme/palette';
-import { readableTextColor } from '@/utils/color';
 import { pluralize } from '@/utils/format';
 
-const initials = (name: string): string =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('');
-
-/** Tapping a team opens its tasks; the pencil opens the team form. */
+/**
+ * Team row as in the mockup (colored people icon, name, chevron): tapping it opens the
+ * team's tasks. The pencil, split off by a divider, opens the team form.
+ */
 export function TeamCard({ team }: { team: Team }) {
   const taskCount = pluralize(team.taskCount, 'tarefa', 'tarefas');
 
   return (
-    <View className="flex-row items-center rounded-2xl border border-neutral-200 bg-white">
+    <View className="flex-row items-center rounded-lg bg-neutral-700">
       <Link href={{ pathname: '/', params: { teamId: team.id } }} asChild>
         <Pressable
           accessibilityLabel={`${team.name}, ${taskCount}`}
           accessibilityHint="Mostra as tarefas do time"
-          className="flex-1 flex-row items-center gap-3 rounded-l-2xl p-4 active:bg-neutral-50"
+          className="min-h-16 flex-1 flex-row items-center gap-4 rounded-l-lg py-3 pl-5 pr-3 active:bg-neutral-600"
         >
-          <View
-            className="h-11 w-11 items-center justify-center rounded-xl"
-            style={{ backgroundColor: team.colorHex }}
-          >
-            <Text
-              className="text-base font-bold"
-              style={{ color: readableTextColor(team.colorHex) }}
-            >
-              {initials(team.name)}
-            </Text>
-          </View>
+          <Ionicons name="people" size={26} color={team.colorHex} />
           <View className="flex-1 gap-0.5">
-            <Text numberOfLines={1} className="text-base font-semibold text-neutral-900">
+            <Text numberOfLines={1} className="text-base font-semibold text-neutral-100">
               {team.name}
             </Text>
-            {team.description && (
-              <Text numberOfLines={1} className="text-sm text-neutral-500">
-                {team.description}
-              </Text>
-            )}
-            <View className="flex-row items-center gap-1">
-              <Ionicons name="checkbox-outline" size={13} color={palette.neutral[500]} />
-              <Text className="text-xs font-medium text-neutral-500">{taskCount}</Text>
-            </View>
+            <Text numberOfLines={1} className="text-xs text-neutral-300">
+              {team.description ? `${taskCount} · ${team.description}` : taskCount}
+            </Text>
           </View>
+          <Ionicons name="chevron-forward" size={20} color={palette.neutral[100]} />
         </Pressable>
       </Link>
+      <View className="h-8 w-px bg-neutral-600" />
       <Link href={{ pathname: '/teams/[id]/edit', params: { id: team.id } }} asChild>
         <IconButton
           icon="create-outline"
           accessibilityLabel={`Editar time ${team.name}`}
-          color={palette.neutral[500]}
-          className="mr-2"
+          color={palette.neutral[300]}
+          className="mx-2"
         />
       </Link>
     </View>

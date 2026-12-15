@@ -15,7 +15,7 @@ export interface IconButtonProps extends Omit<PressableProps, 'children'> {
 
 export function IconButton({
   icon,
-  color = palette.neutral[700],
+  color = palette.neutral[100],
   className,
   ...pressableProps
 }: IconButtonProps) {
@@ -24,7 +24,7 @@ export function IconButton({
       accessibilityRole="button"
       hitSlop={8}
       className={cn(
-        'h-10 w-10 items-center justify-center rounded-full active:bg-neutral-200',
+        'h-10 w-10 items-center justify-center rounded-full active:bg-neutral-600',
         className,
       )}
       {...pressableProps}

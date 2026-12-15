@@ -14,6 +14,27 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+describe('Teams tab', () => {
+  it('searches teams as the user types', async () => {
+    await renderApp('/teams');
+    await screen.findByRole('link', { name: 'Mobile, 2 tarefas' });
+
+    await fireEvent.changeText(screen.getByLabelText('Buscar times'), 'back');
+
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: 'Mobile, 2 tarefas' })).not.toBeOnTheScreen();
+    });
+    expect(screen.getByRole('link', { name: 'Backend, 1 tarefa' })).toBeOnTheScreen();
+    expect(fakeApi.teams.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: 'back' }),
+      expect.anything(),
+    );
+
+    await fireEvent.changeText(screen.getByLabelText('Buscar times'), 'inexistente');
+    expect(await screen.findByText('Nenhum time encontrado')).toBeOnTheScreen();
+  });
+});
+
 describe('Team forms', () => {
   it('creates a team with a preset color', async () => {
     await renderApp('/teams');

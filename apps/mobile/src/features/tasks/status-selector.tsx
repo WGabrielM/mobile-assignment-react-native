@@ -37,25 +37,25 @@ export function StatusSelector({
               if (!selected) onChange(status);
             }}
             className={cn(
-              'min-h-16 flex-1 items-center justify-center gap-1 rounded-xl border px-2 py-2 active:opacity-80',
-              selected ? 'border-primary-600 bg-primary-50' : 'border-neutral-200 bg-white',
+              'min-h-16 flex-1 items-center justify-center gap-1 rounded-lg border px-2 py-2 active:opacity-80',
+              selected ? 'border-primary-500 bg-primary-950' : 'border-neutral-600 bg-neutral-700',
               disabled && !selected && 'opacity-50',
             )}
           >
             {pendingStatus === status ? (
-              <ActivityIndicator size="small" color={palette.primary[600]} />
+              <ActivityIndicator size="small" color={palette.primary[300]} />
             ) : (
               <Ionicons
                 name={meta.icon}
                 size={20}
-                color={selected ? palette.primary[600] : palette.neutral[500]}
+                color={selected ? palette.primary[300] : palette.neutral[300]}
               />
             )}
             <Text
               numberOfLines={1}
               className={cn(
                 'text-xs font-semibold',
-                selected ? 'text-primary-700' : 'text-neutral-600',
+                selected ? 'text-primary-300' : 'text-neutral-200',
               )}
             >
               {label}

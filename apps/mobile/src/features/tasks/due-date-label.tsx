@@ -20,10 +20,10 @@ export function DueDateLabel({ dueDate, status }: { dueDate: string; status: Tas
       <Ionicons
         name={overdue ? 'alert-circle' : 'calendar-outline'}
         size={14}
-        color={overdue ? palette.danger[600] : palette.neutral[500]}
+        color={overdue ? palette.danger[300] : palette.neutral[300]}
       />
       <Text
-        className={cn('text-xs', overdue ? 'font-semibold text-danger-600' : 'text-neutral-500')}
+        className={cn('text-xs', overdue ? 'font-semibold text-danger-300' : 'text-neutral-300')}
       >
         {label}
       </Text>

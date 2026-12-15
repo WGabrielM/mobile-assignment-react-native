@@ -33,7 +33,13 @@ const renderForm = async (onSubmit = jest.fn(() => Promise.resolve())) => {
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
   await render(
-    <TaskForm defaultValues={toTaskFormValues()} submitLabel="Criar tarefa" onSubmit={onSubmit} />,
+    <TaskForm
+      title="Nova tarefa"
+      subtitle="Descreva a tarefa"
+      defaultValues={toTaskFormValues()}
+      submitLabel="Criar tarefa"
+      onSubmit={onSubmit}
+    />,
     { wrapper },
   );
   return onSubmit;

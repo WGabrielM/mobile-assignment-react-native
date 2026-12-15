@@ -13,6 +13,7 @@ import { Alert, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
 import { FieldLabel } from '@/components/ui/field-label';
+import { FormHeader } from '@/components/ui/form-header';
 import { FormScreen } from '@/components/ui/form-screen';
 import { TextField } from '@/components/ui/text-field';
 import { getErrorMessage } from '@/lib/api/api-error';
@@ -47,6 +48,9 @@ export const toTaskFormValues = (
       };
 
 export interface TaskFormProps {
+  /** Heading shown above the fields (e.g. "Nova tarefa"). */
+  title: string;
+  subtitle: string;
   defaultValues: TaskFormValues;
   submitLabel: string;
   /** Receives the values already validated and normalized by the shared schema. */
@@ -57,7 +61,7 @@ export interface TaskFormProps {
  * Create/edit form validated by the same zod schema as the API, so client and server
  * agree on every rule. Server-side errors still map back to the fields.
  */
-export function TaskForm({ defaultValues, submitLabel, onSubmit }: TaskFormProps) {
+export function TaskForm({ title, subtitle, defaultValues, submitLabel, onSubmit }: TaskFormProps) {
   const {
     control,
     handleSubmit,
@@ -76,7 +80,18 @@ export function TaskForm({ defaultValues, submitLabel, onSubmit }: TaskFormProps
   });
 
   return (
-    <FormScreen>
+    <FormScreen
+      footer={
+        <Button
+          label={submitLabel}
+          icon="checkmark"
+          loading={isSubmitting}
+          onPress={() => void submit()}
+        />
+      }
+    >
+      <FormHeader icon="checkmark" title={title} subtitle={subtitle} />
+
       <Controller
         control={control}
         name="title"
@@ -149,13 +164,6 @@ export function TaskForm({ defaultValues, submitLabel, onSubmit }: TaskFormProps
             error={errors.teamIds?.message ?? errors.teamIds?.root?.message}
           />
         )}
-      />
-
-      <Button
-        label={submitLabel}
-        icon="checkmark"
-        loading={isSubmitting}
-        onPress={() => void submit()}
       />
     </FormScreen>
   );

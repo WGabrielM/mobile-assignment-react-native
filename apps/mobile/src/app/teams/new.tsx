@@ -9,6 +9,8 @@ export default function NewTeamScreen() {
 
   return (
     <TeamForm
+      title="Novo time"
+      subtitle="Crie seu time para organizar as tarefas"
       defaultValues={toTeamFormValues()}
       submitLabel="Criar time"
       onSubmit={async (command) => {
