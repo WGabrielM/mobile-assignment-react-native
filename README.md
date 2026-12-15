@@ -525,11 +525,12 @@ Virginia):
 1. No painel do Render: **New → Blueprint**, conecte este repositório e clique em **Deploy
    Blueprint**. O Render cria o banco, faz o build do estágio `release` e publica a API com
    health check em `/health`. Cada push no `main` gera um novo deploy.
-2. Dados de demonstração (opcional, uma vez): copie a **External Database URL** do banco no painel
-   e rode o seed da sua máquina:
+2. Dados de demonstração (opcional, uma vez): na página do banco, **Connect → External**, copie a
+   **External Database URL** (host terminando em `.virginia-postgres.render.com`; a interna, só
+   `dpg-…-a`, não é acessível fora do Render) e rode o seed da sua máquina:
 
    ```bash
-   DATABASE_URL='<external database url>?sslmode=require' NODE_ENV=development npm run seed
+   DATABASE_URL='<external database url>?sslmode=verify-full' NODE_ENV=development npm run seed
    ```
 
 3. No app, defina `EXPO_PUBLIC_API_URL` com a URL pública do serviço (em `apps/mobile/.env`).
