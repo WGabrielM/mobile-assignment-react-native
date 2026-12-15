@@ -54,6 +54,8 @@ export function OptionsSheet<TValue extends string>({
             <Pressable
               key={option.value}
               accessibilityRole="radio"
+              // Explicit, or Android reads the checkmark glyph into the name ("Mais recentes, ").
+              accessibilityLabel={option.label}
               accessibilityState={{ checked: isSelected }}
               onPress={() => {
                 onSelect(option.value);

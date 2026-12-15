@@ -26,6 +26,16 @@ export default function TasksScreen() {
   // Team, status and sort live in the URL: the teams tab links here with `?teamId=`.
   const params = useLocalSearchParams<{ teamId?: string; status?: string; sort?: string }>();
   const filters = parseTaskFilters(params);
+
+  // Sort is a viewing preference, not a filter: a link that carries only `?teamId=` (a tap on
+  // a team) keeps the order the user picked, while an explicit `?sort=` in a link still wins.
+  const [sort, setSortState] = useState(filters.sort);
+  const [sortParam, setSortParam] = useState(params.sort);
+  if (params.sort !== sortParam) {
+    setSortParam(params.sort);
+    if (params.sort !== undefined) setSortState(filters.sort);
+  }
+
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput.trim(), 350);
   const [sortOpen, setSortOpen] = useState(false);
@@ -40,7 +50,7 @@ export default function TasksScreen() {
   const tasks = useTasksInfinite({
     teamId,
     status: filters.status,
-    sort: filters.sort,
+    sort,
     search: search === '' ? undefined : search,
   });
   const pullToRefresh = usePullToRefresh(tasks.refetch);
@@ -52,8 +62,9 @@ export default function TasksScreen() {
   const setTeam = (id: string | undefined) => {
     router.setParams({ teamId: id });
   };
-  const setSort = (sort: TaskSort) => {
-    router.setParams({ sort });
+  const setSort = (next: TaskSort) => {
+    setSortState(next);
+    router.setParams({ sort: next });
   };
   const clearFilters = () => {
     setSearchInput('');
@@ -94,7 +105,7 @@ export default function TasksScreen() {
         ListHeaderComponent={
           items.length > 0 ? (
             <Text accessibilityRole="summary" className="text-sm text-neutral-500">
-              {pluralize(total, 'tarefa', 'tarefas')} · {taskSortLabel(filters.sort)}
+              {pluralize(total, 'tarefa', 'tarefas')} · {taskSortLabel(sort)}
             </Text>
           ) : undefined
         }
@@ -158,7 +169,7 @@ export default function TasksScreen() {
         visible={sortOpen}
         title="Ordenar por"
         options={TASK_SORT_OPTIONS}
-        selected={filters.sort}
+        selected={sort}
         onSelect={setSort}
         onClose={() => {
           setSortOpen(false);

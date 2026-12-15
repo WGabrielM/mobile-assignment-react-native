@@ -15,6 +15,8 @@ const tabIcon = (icon: IconName, focusedIcon: IconName) =>
     );
   };
 
+// Each tab gets an explicit accessibility label: Android would otherwise fold the icon glyph
+// into the name it announces (", Tarefas").
 export default function TabsLayout() {
   return (
     <Tabs
@@ -30,11 +32,19 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Tarefas', tabBarIcon: tabIcon('checkbox-outline', 'checkbox') }}
+        options={{
+          title: 'Tarefas',
+          tabBarAccessibilityLabel: 'Tarefas',
+          tabBarIcon: tabIcon('checkbox-outline', 'checkbox'),
+        }}
       />
       <Tabs.Screen
         name="teams"
-        options={{ title: 'Times', tabBarIcon: tabIcon('people-outline', 'people') }}
+        options={{
+          title: 'Times',
+          tabBarAccessibilityLabel: 'Times',
+          tabBarIcon: tabIcon('people-outline', 'people'),
+        }}
       />
     </Tabs>
   );

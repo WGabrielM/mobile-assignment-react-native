@@ -100,4 +100,30 @@ describe('Teams tab', () => {
       expect(screen.queryByText(releaseTask.title)).not.toBeOnTheScreen();
     });
   });
+
+  it('keeps the chosen sort order when a team is opened from the teams tab', async () => {
+    await renderApp('/');
+    await screen.findByText(loginTask.title);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Ordenar tarefas' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Título (A–Z)' }));
+    expect(await screen.findByText('3 tarefas · Título (A–Z)')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByLabelText('Times'));
+    await fireEvent.press(await screen.findByRole('link', { name: 'Backend, 1 tarefa' }));
+
+    expect(screen).toHaveSearchParams({ teamId: backendTeam.id });
+    expect(await screen.findByText('1 tarefa · Título (A–Z)')).toBeOnTheScreen();
+    expect(fakeApi.tasks.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ teamId: backendTeam.id, sort: 'title' }),
+      expect.anything(),
+    );
+  });
+
+  it('gives each tab a clean accessible name', async () => {
+    await renderApp('/');
+
+    expect(await screen.findByLabelText('Tarefas')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Times')).toBeOnTheScreen();
+  });
 });
