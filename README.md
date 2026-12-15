@@ -38,7 +38,7 @@ em **Node.js (Fastify) + TypeScript** com **PostgreSQL**, organizados em um mono
 ### Passo a passo
 
 ```bash
-git clone <url-do-repositório> team-tasks
+git clone https://github.com/WGabrielM/mobile-assignment-react-native.git team-tasks
 cd team-tasks
 
 npm install        # instala tudo e gera o contrato compartilhado e o Prisma Client
